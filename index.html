@@ -1002,7 +1002,7 @@ h3:not(.list-head h3):not(.left h3),h4,
     <div class="wrap">
       <div class="mark"><svg role="img" aria-label="Logo Roberto Imóveis"><use href="#ri"/></svg><div><b>ROBERTO</b><span>Corretor de imóveis</span></div></div>
       <nav aria-label="Seções">
-        <a href="#imoveis">Imóveis</a><a href="#encomende">Encomende</a><a href="#vender">Vender</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a>
+        <a href="#imoveis">Imóveis</a><a href="#encomende">Encomende</a><a href="#mercado">Mercado</a><a href="#vender">Vender</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a>
       </nav>
       <div class="head-actions">
         <a class="mini-card" href="#sobre" aria-label="Roberto, corretor de imóveis, CRECI F-31554, associado da Lopes Home">
@@ -2738,6 +2738,96 @@ h3:not(.list-head h3):not(.left h3),h4,
       </div>
     </div>
   </section>
+
+  <!-- ===== MERCADO HOJE (indicadores automáticos) ===== -->
+<style>
+#mercado .mk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:2rem}
+#mercado .mk-sub{grid-column:1/-1;font-family:var(--small);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:.75rem}
+#mercado .mk-card{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:14px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.35rem}
+#mercado .mk-label{font-family:var(--small);font-size:.82rem;color:var(--muted)}
+#mercado .mk-val{font-family:var(--display);font-size:1.9rem;line-height:1.1;color:var(--fg)}
+#mercado .mk-det{font-size:.78rem;color:var(--muted)}
+#mercado .mk-best{align-self:flex-start;font-family:var(--small);font-size:.68rem;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:.15rem .55rem}
+#mercado .mk-foot{margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+#mercado .mk-note{font-size:.8rem;color:var(--muted);max-width:60ch;margin:0}
+#mercado .mk-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--accent);color:var(--band-fg);text-decoration:none;font-family:var(--small);font-size:.9rem;padding:.75rem 1.3rem;border-radius:999px;white-space:nowrap}
+#mercado .mk-btn:hover{background:var(--band-deep)}
+@media (min-width:760px){#mercado .mk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#mercado .mk-wide{grid-column:span 2}}
+@media (max-width:420px){#mercado .mk-val{font-size:1.55rem}}
+</style>
+<section id="mercado" class="block" hidden>
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Mercado hoje</span>
+      <h2>Juros, Selic e dólar, sempre atualizados</h2>
+      <p>Os números que mexem no valor da parcela, com dados do Banco Central atualizados automaticamente.</p>
+    </div>
+    <div class="mk-grid">
+      <div class="mk-sub">Economia</div>
+      <div class="mk-card mk-wide"><span class="mk-label">Taxa Selic</span><span class="mk-val" id="mk-selic">—</span><span class="mk-det">Meta definida pelo Copom</span></div>
+      <div class="mk-card mk-wide"><span class="mk-label">Dólar comercial</span><span class="mk-val" id="mk-dolar">—</span><span class="mk-det" id="mk-dolar-det">Cotação de venda</span></div>
+      <div class="mk-sub" id="mk-fin-tit">Financiamento imobiliário · taxa média ao ano</div>
+      <div class="mk-card" data-bank="00360305"><span class="mk-label">Caixa</span><span class="mk-val">—</span></div>
+      <div class="mk-card" data-bank="60701190"><span class="mk-label">Itaú</span><span class="mk-val">—</span></div>
+      <div class="mk-card" data-bank="60746948"><span class="mk-label">Bradesco</span><span class="mk-val">—</span></div>
+      <div class="mk-card" data-bank="90400888"><span class="mk-label">Santander</span><span class="mk-val">—</span></div>
+    </div>
+    <div class="mk-foot">
+      <p class="mk-note" id="mk-note">Taxa média que cada banco praticou no financiamento de imóveis (taxas de mercado, corrigido pela TR), segundo o Banco Central. A taxa do seu financiamento depende do seu perfil.</p>
+      <a class="mk-btn" href="https://wa.me/5541984163630?text=Ol%C3%A1%20Roberto!%20Quero%20simular%20um%20financiamento." target="_blank" rel="noopener">Simular meu financiamento</a>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var sec=document.getElementById('mercado'); if(!sec) return;
+  var pct=function(v){return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'};
+  var show=function(){sec.hidden=false};
+  var MESES={Jan:0,Fev:1,Mar:2,Abr:3,Mai:4,Jun:5,Jul:6,Ago:7,Set:8,Out:9,Nov:10,Dez:11};
+  var NOMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var j=function(u){return fetch(u).then(function(r){if(!r.ok)throw r.status;return r.json()})};
+
+  j('https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json').then(function(d){
+    document.getElementById('mk-selic').textContent=pct(d[0].valor)+' a.a.'; show();
+  }).catch(function(){});
+
+  j('https://economia.awesomeapi.com.br/json/last/USD-BRL').then(function(d){
+    var u=d.USDBRL, dt=new Date(Number(u.timestamp)*1000);
+    document.getElementById('mk-dolar').textContent='R$ '+Number(u.bid).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('mk-dolar-det').textContent='Atualizado em '+dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    show();
+  }).catch(function(){
+    j('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/1?formato=json').then(function(d){
+      document.getElementById('mk-dolar').textContent='R$ '+Number(d[0].valor).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+      document.getElementById('mk-dolar-det').textContent='PTAX de '+d[0].data; show();
+    }).catch(function(){});
+  });
+
+  var MOD='Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em TR';
+  j("https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?$top=600&$format=json&$filter=Modalidade%20eq%20'"+encodeURIComponent(MOD)+"'").then(function(d){
+    var rows=d.value||[]; if(!rows.length) throw 0;
+    var key=function(m){var p=m.split('-');return Number(p[1])*12+MESES[p[0]]};
+    var ult=rows.reduce(function(a,r){return Math.max(a,key(r.Mes))},0);
+    var cards=sec.querySelectorAll('[data-bank]'), achou=[];
+    cards.forEach(function(c){
+      var r=rows.filter(function(x){return x.cnpj8===c.dataset.bank&&key(x.Mes)===ult})[0];
+      if(r){c.querySelector('.mk-val').textContent=pct(r.TaxaJurosAoAno);achou.push([r.TaxaJurosAoAno,c])}else{c.remove()}
+    });
+    if(!achou.length) throw 0;
+    achou.sort(function(a,b){return a[0]-b[0]});
+    var tag=document.createElement('span');tag.className='mk-best';tag.textContent='Menor taxa';achou[0][1].appendChild(tag);
+    var mes=NOMES[ult%12]+'/'+Math.floor(ult/12);
+    document.getElementById('mk-fin-tit').textContent='Financiamento imobiliário · taxa média ao ano · '+mes;
+    show();
+  }).catch(function(){
+    sec.querySelectorAll('[data-bank]').forEach(function(c){c.remove()});
+    document.getElementById('mk-fin-tit').remove();
+    var n=document.getElementById('mk-note'); if(n) n.remove();
+  });
+})();
+</script>
+<!-- ===== FIM MERCADO HOJE ===== -->
+
 
 
   <section class="band sell room room-band" id="vender" style="--room:url(img/gaia-terraco.jpg);--pos:center 50%">
